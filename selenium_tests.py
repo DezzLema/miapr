@@ -4,12 +4,142 @@ import json
 import time
 
 import pytest
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-from selenium_suite.pages import (CanvasPage, DashboardPage, ReceiptPage,
-                                  ShopPage, http_get, http_json)
+from support import get, start
+
+
+@pytest.fixture(scope="session")
+def base_url():
+    stand = start()
+    yield stand.url
+    stand.stop()
+
+
+@pytest.fixture(scope="session")
+def driver():
+    options = Options()
+    options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--window-size=1360,1000")
+    options.add_argument("--autoplay-policy=no-user-gesture-required")
+    options.set_capability("goog:loggingPrefs", {"browser": "ALL"})
+
+    browser = webdriver.Chrome(options=options)
+    browser.set_page_load_timeout(20)
+    browser.set_window_size(1360, 1000)
+    browser.implicitly_wait(0)
+    yield browser
+    browser.quit()
+
+
+@pytest.fixture(autouse=True)
+def reset_session(request):
+    if "driver" not in request.fixturenames:
+        yield
+        return
+    browser = request.getfixturevalue("driver")
+    browser.get("about:blank")
+    browser.get_log("browser")
+    yield
+
+def http_json(url: str) -> tuple[int, dict, dict]:
+    status, headers, body = get(url)
+    try:
+        return status, headers, json.loads(body)
+    except json.JSONDecodeError:
+        return status, headers, {}
+
+class Page:
+    path = "/"
+
+    def __init__(self, driver, base_url: str) -> None:
+        self.driver = driver
+        self.base_url = base_url
+
+    def open(self, path: str | None = None) -> "Page":
+        self.driver.get(self.base_url + (path or self.path))
+        return self
+
+    def wait(self, timeout: float = 6) -> WebDriverWait:
+        return WebDriverWait(self.driver, timeout)
+
+    def js(self, script: str, *args):
+        return self.driver.execute_script(script, *args)
+
+    def console_errors(self) -> list[dict]:
+        return [m for m in self.driver.get_log("browser") if m["level"] == "SEVERE"]
+
+class ShopPage(Page):
+    path = "/pages/html"
+
+    def catalog(self) -> "ShopPage":
+        return self.open("/pages/html/catalog")
+
+    def products(self):
+        return self.driver.find_elements(By.CSS_SELECTOR, ".product")
+
+    def cart_total(self) -> str:
+        return self.driver.find_element(By.CSS_SELECTOR, "#cart + .totals #total").text
+
+class ReceiptPage(Page):
+    path = "/pages/ssr"
+
+    def rows(self):
+        return self.driver.find_elements(By.CSS_SELECTOR, "#items tbody tr")
+
+    def total(self) -> int:
+        return int(self.driver.find_element(By.ID, "total").text
+                   .replace("₽", "").replace(" ", "").replace("\u00a0", ""))
+
+    def row_sum(self) -> int:
+        values = self.driver.find_elements(By.CSS_SELECTOR, "#items tbody td.price")
+        return sum(int(v.text.replace("₽", "").replace(" ", "")
+                       .replace("\u00a0", "")) for v in values)
+
+    def ttfb_ms(self) -> int:
+        return int(self.js(
+            "const n = performance.getEntriesByType('navigation')[0];"
+            "return Math.round(n.responseStart - n.requestStart);"))
+
+class CanvasPage(Page):
+    path = "/pages/canvas"
+
+    def counters(self) -> dict:
+        return self.js("return {hits: window.__hits || 0,"
+                       " misses: window.__misses || 0};")
+
+    def click_target_center(self) -> None:
+        target = self.driver.find_element(By.ID, "target")
+        ActionChains(self.driver).move_to_element(target).click().perform()
+
+    def chart_pixel(self, x: int, y: int) -> list[int]:
+        return self.js(
+            "const c = document.getElementById('chart');"
+            "return Array.from(c.getContext('2d').getImageData(arguments[0],"
+            " arguments[1], 1, 1).data);", x, y)
+
+class DashboardPage(Page):
+    path = "/pages/spa"
+
+    def order_cards(self):
+        return self.driver.find_elements(By.CSS_SELECTOR, "[data-testid='order-card']")
+
+    def recommendations(self):
+        return self.driver.find_elements(By.CSS_SELECTOR, "[data-testid='reco-card']")
+
+    def wait_orders(self, count: int) -> None:
+        self.wait(6).until(lambda d: len(self.order_cards()) == count)
+
+def http_get(url: str) -> tuple[int, dict, str]:
+    return get(url)
+
 
 @pytest.mark.case(page="html")
 def test_page_ready(driver, base_url):
@@ -83,7 +213,7 @@ def test_dialog_opens(driver, base_url):
 
 @pytest.mark.case(page="html", defect="HTML_SLOT_MISSING")
 def test_shadow_slot(driver, base_url):
-    ShopPage(driver, base_url).open()
+    page = ShopPage(driver, base_url).open()
     page.wait(3).until(lambda d: d.execute_script(
         "return !!customElements.get('shop-review');"))
     text = driver.execute_script(
@@ -187,7 +317,7 @@ def test_canvas_hit_target(driver, base_url):
         page.click_target_center()
 
         wait.until(lambda d: d.execute_script(
-            "return window.__hits + window.__misses < window.__clicks;"))
+            "return window.__clicks > 0 && window.__hits + window.__misses === window.__clicks;"))
     counters = page.counters()
     assert counters["hits"] == 3 and counters["misses"] == 0, \
         f"клики по центру мишени: {counters}"

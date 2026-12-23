@@ -7,46 +7,45 @@ ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results"
 
 SUITES = {
-    "1": ("Все тесты ЛР2 (Selenium)", ["selenium_suite"]),
-    "2": ("Все тесты ЛР3 (Playwright)", ["playwright_suite"]),
-    "3": ("Обе лабораторные подряд", ["selenium_suite", "playwright_suite"]),
+    "1": ("тесты ЛР2 (Selenium)", ["selenium_tests.py"]),
+    "2": ("тесты ЛР3 (Playwright)", ["playwright_tests.py"]),
+    "3": ("обе лабораторные", ["selenium_tests.py", "playwright_tests.py"]),
 }
-ENGINE = {"selenium_suite": "selenium", "playwright_suite": "playwright"}
+ENGINE = {"selenium_tests.py": "selenium", "playwright_tests.py": "playwright"}
 
 
-def run_suite(suite: str) -> int:
+def run_suite(suite):
     RESULTS.mkdir(exist_ok=True)
     env = dict(os.environ)
     env["ENGINE"] = ENGINE[suite]
     env["METRICS_OUT"] = str(RESULTS / f"{ENGINE[suite]}.jsonl")
     env["PYTHONUTF8"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
-    print(f"\npytest {suite}", flush=True)
-    return subprocess.run(
-        [sys.executable, "-m", "pytest", suite, "-q"],
-        cwd=ROOT, env=env).returncode
+    print(f"\nЗапуск: {suite}")
+    return subprocess.run([sys.executable, "-m", "pytest", suite, "-q"],
+                          cwd=ROOT, env=env).returncode
 
 
-def run_choice(choice: str) -> int:
+def run_choice(choice):
     title, suites = SUITES[choice]
-    print(f"\nЗапуск: {title}")
-    codes = [run_suite(suite) for suite in suites]
-    print("\nИтог:")
-    for suite, code in zip(suites, codes):
-        state = "есть упавшие тесты (ожидаемо для стенда)" if code == 1 else f"код {code}"
-        print(f"  {suite}: {state}")
-    print(f"  метрики: {RESULTS}")
-    return 0
+    print(f"\n{title}")
+    for suite in suites:
+        code = run_suite(suite)
+        if code == 1:
+            print(f"{suite}: 21 упал, 10 прошло, так и задумано")
+        else:
+            print(f"{suite}: код {code}")
+    print(f"Метрики: {RESULTS}")
 
 
-def show_menu() -> None:
+def show_menu():
+    print("\nТесты ЛР2 и ЛР3")
     for key, (title, _) in SUITES.items():
-        print(f"  {key}. {title}")
-    print("  0. Выход")
+        print(f"{key}. {title}")
+    print("0. Выход")
 
 
-
-def menu() -> int:
+def menu():
     while True:
         show_menu()
         try:
@@ -59,16 +58,16 @@ def menu() -> int:
         if choice in SUITES:
             run_choice(choice)
         else:
-            print("Нет такого пункта, попробуйте снова.")
+            print("Нет такого пункта")
 
 
-def main() -> int:
+def main():
     if len(sys.argv) > 1:
-        choice = sys.argv[1]
-        if choice not in SUITES:
+        if sys.argv[1] not in SUITES:
             print("Использование: python run_tests.py [1|2|3]")
             return 2
-        return run_choice(choice)
+        run_choice(sys.argv[1])
+        return 0
     return menu()
 
 

@@ -1,12 +1,18 @@
+from __future__ import annotations
+
 import socket
 import threading
 import time
 from dataclasses import dataclass
+from urllib.error import HTTPError
+from urllib.request import ProxyHandler, Request, build_opener
 
 from werkzeug.serving import make_server
 
-from framework.http import status
 from stand.app import create_app
+
+OPENER = build_opener(ProxyHandler({}))
+
 
 @dataclass
 class Stand:
@@ -18,14 +24,30 @@ class Stand:
         self.server.shutdown()
         self.thread.join(timeout=5)
 
-def _free_port() -> int:
+
+def get(url: str, timeout: float = 5.0) -> tuple[int, dict, str]:
+    try:
+        with OPENER.open(Request(url, method="GET"), timeout=timeout) as response:
+            return (response.status, dict(response.headers),
+                    response.read().decode("utf-8", "replace"))
+    except HTTPError as error:
+        return (error.code, dict(error.headers),
+                error.read().decode("utf-8", "replace"))
+
+
+def status(url: str, timeout: float = 2.0) -> int:
+    return get(url, timeout=timeout)[0]
+
+
+def free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.bind(("127.0.0.1", 0))
         return sock.getsockname()[1]
 
+
 def start() -> Stand:
     app = create_app()
-    port = _free_port()
+    port = free_port()
     server = make_server("127.0.0.1", port, app, threaded=True)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
