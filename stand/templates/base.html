@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% block meta %}
+  <meta name="description" content="{{ store.name }} — промышленная автоматика, датчики, питание и кабель с доставкой по России">
+  {% endblock %}
+  <title>{{ title }} — {{ store.name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+</head>
+<body>
+<div class="top-strip">
+  <div class="in">
+    <span>Доставка по России от 2 дней · самовывоз в {{ store.address.split(',')[0] }}</span>
+    <span class="stripe-links">
+      <a href="tel:{{ store.phone_href }}">{{ store.phone }}</a>
+      <a href="#help">Помощь</a>
+      <a href="/pages/api">API для партнёров</a>
+    </span>
+  </div>
+</div>
+
+<header class="header">
+  <div class="in">
+    <a class="brand" href="/pages/html">
+      <span class="brand-mark">В</span>
+      {{ store.name }}
+    </a>
+    <form class="search" role="search" action="/pages/html" method="get">
+      <input id="q" name="q" type="search" placeholder="Поиск по каталогу: контроллер, датчик, кабель…" aria-label="Поиск по каталогу">
+      <button type="submit">Найти</button>
+    </form>
+    <div class="header-actions">
+      <a class="header-action" href="/pages/spa"><span class="ico">👤</span>Кабинет</a>
+      <a class="header-action" href="/pages/spa#orders"><span class="ico">📦</span>Заказы</a>
+      <a class="header-action" href="#cart"><span class="ico">🛒</span>Корзина</a>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Разделы магазина">
+  <div class="in">
+    {% set path = request.path %}
+    <a href="/" class="{{ 'active' if path == '/' }}">Витрина</a>
+    <a href="/pages/html/catalog" class="{{ 'active' if path == '/pages/html/catalog' }}">Каталог</a>
+    <a href="/pages/ssr" class="{{ 'active' if path == '/pages/ssr' }}">Заказ</a>
+    <a href="/pages/canvas" class="{{ 'active' if path == '/pages/canvas' }}">Конструктор</a>
+    <a href="/pages/spa" class="{{ 'active' if path == '/pages/spa' }}">Кабинет</a>
+    <a href="/pages/api" class="{{ 'active' if path == '/pages/api' }}">API</a>
+    <a href="/pages/html#popular">Хиты</a>
+    <a href="/pages/html#help">Помощь</a>
+  </div>
+</nav>
+
+<main class="page">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="in">
+    <div>
+      <h4>{{ store.legal }}</h4>
+      <p>Промышленная автоматика с 2005 года: комплектующие, щиты и решения под задачу.</p>
+      <p>ИНН {{ store.inn }}</p>
+    </div>
+    <div>
+      <h4>Магазин</h4>
+      <a href="/pages/html/catalog">Каталог</a>
+      <a href="/pages/canvas">Конструктор</a>
+      <a href="/pages/ssr">Заказы</a>
+      <a href="/pages/spa">Личный кабинет</a>
+    </div>
+    <div>
+      <h4>Покупателям</h4>
+      <a href="#help">Доставка и оплата</a>
+      <a href="#help">Гарантия</a>
+      <a href="#help">Возврат</a>
+      <a href="/pages/api">API для интеграций</a>
+    </div>
+    <div>
+      <h4>Контакты</h4>
+      <a href="tel:{{ store.phone_href }}">{{ store.phone }}</a>
+      <a href="mailto:{{ store.email }}">{{ store.email }}</a>
+      <p>{{ store.address }}</p>
+      <p>{{ store.hours }}</p>
+    </div>
+  </div>
+  <div class="bottom">
+    <span>© 2026 {{ store.legal }}</span>
+    <span>Цены указаны с НДС</span>
+  </div>
+</footer>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

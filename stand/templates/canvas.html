@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<p class="crumbs"><a href="/pages/html">Магазин</a> / Конструктор схем</p>
+
+<div class="section-head">
+  <div>
+    <h1>Конструктор схем</h1>
+    <p class="muted">Соберите однолинейную схему щита: выбирайте узлы и расставляйте их на планшете.</p>
+  </div>
+  <a class="btn btn-ghost" href="/pages/html/catalog">Комплектующие</a>
+</div>
+
+<div class="canvas-layout">
+  <div>
+    <div class="canvas-board">
+      <canvas id="board" width="760" height="420"></canvas>
+    </div>
+    <div class="counter-row">
+      <span>Узлов на схеме: <b id="nodes">0</b></span>
+      <span>Попаданий в мишень: <b id="hits">0</b></span>
+      <span>Промахов: <b id="misses">0</b></span>
+    </div>
+
+    <div class="section-head mt"><h2>Диаграмма последних заказов</h2></div>
+    <div class="canvas-board">
+      <canvas id="chart" width="760" height="260"></canvas>
+      <p class="muted small mt">
+        Кадров отрисовано: <b id="frames">0</b> · живая линия показывает текущий срез
+      </p>
+    </div>
+  </div>
+
+  <aside class="tool-panel">
+    <h3>Узлы</h3>
+    <div class="tool-list">
+      <button class="tool active" type="button"><span class="ti">▭</span>Автомат</button>
+      <button class="tool" type="button"><span class="ti">▯</span>УЗО</button>
+      <button class="tool" type="button"><span class="ti">ⓞ</span>Счётчик</button>
+      <button class="tool" type="button"><span class="ti">⇄</span>Клемма</button>
+    </div>
+
+    <h3 class="mt">Мишень точности</h3>
+    <p class="muted small">Кликните в центр круга — это проверка точности позиционирования.</p>
+    <div class="canvas-board" style="padding:8px">
+      <canvas id="target" width="260" height="170"></canvas>
+    </div>
+
+    <h3 class="mt">Итого по схеме</h3>
+    <div class="perf">
+      <div><b id="sum">0</b><span>₽</span></div>
+      <div><b id="count">0</b><span>узлов</span></div>
+      <div><b>24 В</b><span>питание</span></div>
+    </div>
+    <button class="btn mt" id="clear-board" type="button" style="width:100%">Очистить планшет</button>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/canvas.js') }}"></script>
+{% endblock %}

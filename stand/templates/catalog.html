@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_art, stars %}
+
+{% block content %}
+<p class="crumbs"><a href="/pages/html">Главная</a> / Каталог</p>
+
+<div class="section-head">
+  <div>
+    <h1>Каталог товаров</h1>
+    <p class="muted">{{ products|length }} позиции · обновлено сегодня</p>
+  </div>
+</div>
+
+<div class="grid-products">
+  {% for p in products %}
+  <article class="product" id="{{ p.sku }}" data-sku="{{ p.sku }}" data-category="{{ p.category }}">
+    <div class="product-media">
+      {% if p.badge %}<span class="product-badge {{ p.badge[0] }}">{{ p.badge[1] }}</span>{% endif %}
+      {{ product_art(p) }}
+    </div>
+    <div class="product-body">
+      <span class="product-cat">{{ p.category }}</span>
+      <span class="product-name">{{ p.name }}</span>
+      <div>{{ stars(p.rating) }}<small class="muted">· {{ p.reviews }}</small></div>
+      <div class="price-row">
+        <span class="price">{{ '{:,}'.format(p.price).replace(',', ' ') }} ₽</span>
+        {% if p.old_price %}<span class="price-old">{{ '{:,}'.format(p.old_price).replace(',', ' ') }} ₽</span>{% endif %}
+
+        <span id="total" class="small muted">с НДС</span>
+      </div>
+      {% if p.stock > 20 %}<div class="stock in">В наличии: {{ p.stock }} шт.</div>
+      {% elif p.stock > 0 %}<div class="stock low">Осталось {{ p.stock }} шт.</div>
+      {% else %}<div class="stock out">Под заказ, 3–5 дней</div>{% endif %}
+      <ul class="small muted" style="padding-left:18px;margin:10px 0 0">
+        {% for spec in p.specs %}<li>{{ spec }}</li>{% endfor %}
+      </ul>
+      <div class="product-foot">
+        <span class="muted small">Артикул {{ p.sku }}</span>
+        <button class="btn btn-sm" type="button" {% if p.stock == 0 %}disabled{% endif %}>В корзину</button>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+<section class="section panel">
+  <div class="panel-head">
+    <h2>Ваша корзина</h2>
+    <span class="badge neutral">сохраняется 14 дней</span>
+  </div>
+  <table class="table" id="cart">
+    <thead>
+      <tr><th>Товар</th><th class="num">Количество</th><th class="num">Сумма</th></tr>
+    </thead>
+    <tbody>
+      {% for p in products[:3] %}
+      <tr data-sku="{{ p.sku }}">
+        <td>{{ p.name }}</td>
+        <td class="num">{{ loop.index }}</td>
+        <td class="num">{{ '{:,}'.format(p.price * loop.index).replace(',', ' ') }} ₽</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="totals">
+    <div><span class="muted">Итого</span><span id="total">{{ '{:,}'.format(products[0].price + products[1].price * 2 + products[2].price * 3).replace(',', ' ') }} ₽</span></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<p class="crumbs"><a href="/pages/html">Магазин</a> / Личный кабинет</p>
+
+<div class="section-head">
+  <div>
+    <h1>Здравствуйте, Анна</h1>
+    <p class="muted">Клиент № 88412 · с нами с 2019 года</p>
+  </div>
+  <a class="btn btn-ghost" href="/pages/html">Перейти к покупкам</a>
+</div>
+
+<div class="kpi">
+  <div class="kpi-item"><span>Заказов всего</span><b id="kpi-orders">6</b></div>
+  <div class="kpi-item"><span>На сумму</span><b>86 320 ₽</b></div>
+  <div class="kpi-item"><span>Бонусов</span><b>1 240</b></div>
+  <div class="kpi-item"><span>Статус</span><b>Серебро</b></div>
+</div>
+
+<nav class="tabs" aria-label="Разделы кабинета">
+  <button type="button" class="active" data-tab="orders">Мои заказы</button>
+  <button type="button" data-tab="favorites">Избранное</button>
+  <button type="button" data-tab="profile">Профиль</button>
+</nav>
+
+<section id="view-orders">
+  <div class="app-toolbar">
+    <div class="field">
+      <label for="search">Найти заказ</label>
+      <input id="search" type="search" placeholder="Номер заказа или сумма" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="status-filter">Статус</label>
+      <select id="status-filter">
+        <option value="">Все заказы</option>
+        <option value="paid">Оплачены</option>
+        <option value="done">Доставлены</option>
+        <option value="cancel">Отменены</option>
+      </select>
+    </div>
+    <span class="status" id="status" role="status" aria-live="polite"></span>
+  </div>
+
+  <div id="skeleton" class="skeleton-list" data-testid="skeleton" aria-busy="true">
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+  </div>
+
+  <div id="orders" class="orders" data-testid="orders" hidden></div>
+
+  <div id="error" class="alert bad" data-testid="error" hidden>
+    <span class="ai">⚠</span>
+    <div>Не удалось загрузить заказы. Обновите страницу или попробуйте позже.</div>
+  </div>
+
+  <div class="section-head mt" id="reco-block"><h2>Повторить заказ</h2></div>
+  <div id="recommendations" class="grid-products" data-testid="recommendations"></div>
+  <div id="reco-error" class="alert bad" data-testid="reco-error" hidden>
+    <span class="ai">⚠</span>
+    <div>Блок «Повторить заказ» временно недоступен — сервис рекомендаций не отвечает.</div>
+  </div>
+</section>
+
+<section id="view-favorites" hidden>
+  <div class="card">
+    <h3>Избранное пока пустое</h3>
+    <p class="muted">Добавляйте товары сердечком из каталога — они появятся здесь.</p>
+    <a class="btn btn-ghost" href="/pages/html/catalog">Открыть каталог</a>
+  </div>
+</section>
+
+<section id="view-profile" hidden>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Контакты</h3>
+      <p class="muted small">Телефон</p>
+      <p>+7 927 000-12-34</p>
+      <p class="muted small">E-mail</p>
+      <p>anna.smirnova@example.com</p>
+    </div>
+    <div class="card">
+      <h3>Адрес доставки</h3>
+      <p>{{ store.address }}, офис 204</p>
+      <p class="muted small">Получатель: Анна Смирнова</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/spa.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,157 @@
+<!doctype html>
+
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Заказ {{ receipt.order }} — детали, оплата и доставка">
+  <title>{{ title }} — {{ store.name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+</head>
+<body>
+<div class="top-strip">
+  <div class="in">
+    <span>Заказ сформирован на сервере {{ receipt.created }}</span>
+    <span class="stripe-links">
+      <a href="tel:{{ store.phone_href }}">{{ store.phone }}</a>
+      <a href="/pages/html">В магазин</a>
+    </span>
+  </div>
+</div>
+
+<header class="header">
+  <div class="in">
+    <a class="brand" href="/"><span class="brand-mark">В</span>{{ store.name }}</a>
+    <form class="search" role="search" action="/pages/html" method="get">
+      <input id="q" name="q" type="search" placeholder="Поиск по каталогу" aria-label="Поиск по каталогу">
+      <button type="submit">Найти</button>
+    </form>
+    <div class="header-actions">
+      <a class="header-action" href="/pages/spa"><span class="ico">👤</span>Кабинет</a>
+      <a class="header-action" href="/pages/ssr"><span class="ico">📦</span>Заказы</a>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Разделы магазина">
+  <div class="in">
+    <a href="/pages/html/catalog">Каталог</a>
+    <a href="/pages/html#popular">Хиты</a>
+    <a href="/pages/canvas">Конструктор схем</a>
+    <a href="/pages/ssr" class="active">Мои заказы</a>
+    <a href="/pages/api">API для партнёров</a>
+  </div>
+</nav>
+
+<main class="page">
+  <p class="crumbs"><a href="/">Главная</a> / <a href="/pages/spa#orders">Мои заказы</a> / {{ receipt.order }}</p>
+
+  <div class="receipt-layout">
+    <div>
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <span class="badge ok">Оплачен</span>
+            <div class="muted small mt" style="margin-top:10px">Заказ от {{ receipt.created }}</div>
+
+            <div id="page-heading" class="h1-like" style="font-size:30px;font-weight:800;letter-spacing:-.6px;margin-top:4px">{{ receipt.order }}</div>
+          </div>
+          <button class="btn btn-ghost" id="print-receipt" type="button">Печать чека</button>
+        </div>
+
+        <dl class="meta-list">
+          <dt>Получатель</dt><dd>{{ receipt.customer }}</dd>
+          <dt>Оплата</dt><dd>{{ receipt.payment }}</dd>
+          <dt>Доставка</dt><dd>{{ receipt.delivery }}</dd>
+          <dt>Адрес</dt><dd>{{ store.address }}</dd>
+        </dl>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Состав заказа</h2></div>
+        <table class="table" id="items">
+          <thead>
+            <tr>
+              <th>Товар</th>
+              <th class="num">Цена</th>
+              <th class="num">Кол-во</th>
+              <th class="num">Скидка</th>
+              <th class="num">Сумма</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for line in receipt.lines %}
+            <tr data-sku="{{ line.sku }}">
+              <td>
+                <strong>{{ line.name }}</strong>
+                <div class="muted small">Артикул {{ line.sku }}</div>
+              </td>
+              <td class="num">{{ '{:,}'.format(line.price).replace(',', ' ') }} ₽</td>
+              <td class="num">{{ line.qty }}</td>
+              <td class="num">
+                {% if line.discount %}−{{ '{:,}'.format(line.discount).replace(',', ' ') }} ₽{% else %}—{% endif %}
+              </td>
+              <td class="num price">{{ '{:,}'.format(line.net).replace(',', ' ') }} ₽</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <div class="totals">
+          <div><span>Сумма без скидки</span><span>{{ '{:,}'.format(receipt.subtotal).replace(',', ' ') }} ₽</span></div>
+          <div><span>Скидка</span><span class="badge ok">−{{ '{:,}'.format(receipt.discount).replace(',', ' ') }} ₽</span></div>
+          <div><span>НДС 20 %</span><span>{{ '{:,}'.format(receipt.vat).replace(',', ' ') }} ₽</span></div>
+          <div class="grand">
+            <span>Итого</span>
+
+            <span id="total">{{ '{:,}'.format(receipt.total_with_bug).replace(',', ' ') }} ₽</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside>
+      <section class="panel">
+        <div class="panel-head"><h2>Статус доставки</h2></div>
+        <ol class="timeline">
+          <li class="done"><strong>Оплачен</strong><small>19 декабря, 14:32</small></li>
+          <li class="done"><strong>Собран на складе</strong><small>20 декабря, 09:14</small></li>
+          <li class="current"><strong>Передан в доставку</strong><small>21 декабря, 08:05</small></li>
+          <li><strong>Доставка</strong><small>{{ receipt.delivery }}</small></li>
+        </ol>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Производительность</h2></div>
+        <div class="perf">
+          <div><b id="render-ms">{{ render_ms }}</b><span>мс рендер</span></div>
+          <div><b>{{ sla_ms }}</b><span>мс SLA</span></div>
+          <div><b>{{ receipt.lines|length }}</b><span>позиции</span></div>
+        </div>
+        <p class="muted small mt">
+          Сервер собрал страницу за <b id="render-badge">{{ render_ms }}</b> мс при SLA {{ sla_ms }} мс.
+        </p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Нужна помощь?</h2></div>
+        <p class="small">Позвоните {{ store.phone }} или напишите на {{ store.email }} — укажите номер заказа.</p>
+        <a class="btn btn-ghost" href="/pages/spa#orders">Все мои заказы</a>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="in">
+    <div><h4>{{ store.legal }}</h4><p>{{ store.address }}</p></div>
+    <div><h4>Телефон</h4><a href="tel:{{ store.phone_href }}">{{ store.phone }}</a></div>
+    <div><h4>Почта</h4><a href="mailto:{{ store.email }}">{{ store.email }}</a></div>
+    <div><h4>Часы работы</h4><p>{{ store.hours }}</p></div>
+  </div>
+  <div class="bottom"><span>© 2026 {{ store.legal }}</span><span>Счёт сформирован автоматически</span></div>
+</footer>
+</body>
+</html>

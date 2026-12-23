@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+<p class="crumbs"><a href="/pages/html">Магазин</a> / API каталога</p>
+
+<div class="section-head">
+  <div>
+    <h1>API каталога</h1>
+    <p class="muted">REST-сервис для партнёров: остатки, цены и карточки товаров. Версия 1.4.2</p>
+  </div>
+  <a class="btn btn-ghost" href="/api/v1/status">/api/v1/status</a>
+</div>
+
+<div class="docs">
+  <nav class="docs-nav" aria-label="Оглавление">
+    <strong>Разделы</strong>
+    <a href="#live">Состояние сервиса</a>
+    <a href="#status">GET /status</a>
+    <a href="#list">GET /products</a>
+    <a href="#item">GET /products/&lt;id&gt;</a>
+    <a href="#price">GET /price/&lt;sku&gt;</a>
+  </nav>
+
+  <div>
+    <section class="card" id="live">
+      <h3>Живая панель</h3>
+      <div class="live" aria-live="polite">
+        <div><span>Статус</span><b id="status-value">…</b></div>
+        <div><span>Версия</span><b id="version-value">…</b></div>
+        <div><span>Товаров в списке</span><b id="count-value">…</b></div>
+      </div>
+      <p class="muted small mt">Панель запрашивает <code>/api/v1/status</code> и <code>/api/v1/products</code>.</p>
+    </section>
+
+    <div class="endpoint mt" id="status">
+      <div class="endpoint-head"><span class="method">GET</span><span class="endpoint-path">/api/v1/status</span></div>
+      <div class="endpoint-body">
+        <p class="muted">Состояние сервиса и версия API.</p>
+<pre>{
+  <span class="k">"status"</span>: <span class="s">"ok"</span>,
+  <span class="k">"version"</span>: <span class="s">"1.4.2"</span>,
+  <span class="k">"uptime_h"</span>: <span class="n">312</span>
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint mt" id="list">
+      <div class="endpoint-head"><span class="method">GET</span><span class="endpoint-path">/api/v1/products?limit=10&amp;offset=0</span></div>
+      <div class="endpoint-body">
+        <p class="muted">Список товаров с пагинацией. Ответ содержит блок <code>meta</code> с общим количеством.</p>
+<pre>{
+  <span class="k">"items"</span>: [
+    { <span class="k">"id"</span>: <span class="n">1</span>, <span class="k">"sku"</span>: <span class="s">"K-200"</span>, <span class="k">"name"</span>: <span class="s">"Контроллер К-200"</span>,
+      <span class="k">"price"</span>: <span class="n">14500</span>, <span class="k">"stock"</span>: <span class="n">12</span> }
+  ],
+  <span class="k">"meta"</span>: { <span class="k">"total"</span>: <span class="n">6</span>, <span class="k">"limit"</span>: <span class="n">10</span>, <span class="k">"offset"</span>: <span class="n">0</span> }
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint mt" id="item">
+      <div class="endpoint-head"><span class="method">GET</span><span class="endpoint-path">/api/v1/products/&lt;id&gt;</span></div>
+      <div class="endpoint-body">
+        <p class="muted">Карточка товара. Обязательные поля: <code>id</code>, <code>sku</code>, <code>name</code>, <code>price</code>, <code>stock</code>.</p>
+<pre>{
+  <span class="k">"id"</span>: <span class="n">1</span>, <span class="k">"sku"</span>: <span class="s">"K-200"</span>,
+  <span class="k">"name"</span>: <span class="s">"Контроллер К-200"</span>,
+  <span class="k">"category"</span>: <span class="s">"Автоматика"</span>,
+  <span class="k">"price"</span>: <span class="n">14500</span>, <span class="k">"stock"</span>: <span class="n">12</span>
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint mt" id="price">
+      <div class="endpoint-head"><span class="method">GET</span><span class="endpoint-path">/api/v1/price/&lt;sku&gt;</span></div>
+      <div class="endpoint-body">
+        <p class="muted">Цена и остаток по артикулу — для интеграций с 1С.</p>
+<pre>{
+  <span class="k">"sku"</span>: <span class="s">"K-200"</span>,
+  <span class="k">"price"</span>: <span class="n">14500</span>,
+  <span class="k">"currency"</span>: <span class="s">"RUB"</span>,
+  <span class="k">"stock"</span>: <span class="n">12</span>
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    fetch('/api/v1/status')
+      .then(function (response) { return response.json(); })
+      .then(function (data) {
+        document.getElementById('status-value').textContent = data.status;
+        document.getElementById('version-value').textContent = data.version;
+      });
+
+    fetch('/api/v1/products')
+      .then(function (response) { return response.json(); })
+      .then(function (data) {
+        document.getElementById('count-value').textContent = (data.items || []).length;
+      });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_art, stars %}
+
+{% block meta %}{% endblock %}
+
+{% block content %}
+<section class="hero-grid">
+  <div class="promo">
+
+    <img class="promo-bg" id="hero-banner" src="/assets/img/banner.svg" width="1200" height="600">
+    <div class="promo-body">
+      <span class="promo-tag">Скидка 10 % на автоматику</span>
+      <h1>Контроллер К-200 — новый стандарт щита управления</h1>
+      <p>24 канала ввода-вывода, Ethernet и Modbus RTU. Готов к отгрузке со склада в Ульяновске.</p>
+
+      <a class="btn btn-light" id="promo-link" href="/pages/promotions">Перейти в каталог</a>
+    </div>
+  </div>
+
+  <div class="promo-side">
+    <div class="tile tile-accent">
+      <span class="tile-tag">Бесплатно</span>
+      <div>
+        <h3>Расчёт щита под задачу</h3>
+        <p>Инженер подберёт комплект за 30 минут.</p>
+      </div>
+    </div>
+    <div class="tile tile-dark">
+      <span class="tile-tag">Для партнёров</span>
+      <div>
+        <h3>API каталога</h3>
+        <p>Остатки и цены в реальном времени.</p>
+        <a class="btn btn-sm btn-light mt" href="/pages/api">Документация</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="popular">
+  <div class="section-head">
+    <h2>Хиты продаж</h2>
+    <a href="/pages/html/catalog">Весь каталог →</a>
+  </div>
+
+  <div class="chips" role="tablist" aria-label="Категория товаров">
+    {% for category in categories %}
+    <button class="chip {{ 'active' if loop.first }}" type="button" role="tab">{{ category }}</button>
+    {% endfor %}
+  </div>
+
+  <div class="grid-products mt">
+    {% for p in products[:4] %}
+    <article class="product" data-sku="{{ p.sku }}" data-category="{{ p.category }}">
+      <div class="product-media">
+        {% if p.badge %}<span class="product-badge {{ p.badge[0] }}">{{ p.badge[1] }}</span>{% endif %}
+        {{ product_art(p) }}
+      </div>
+      <div class="product-body">
+        <span class="product-cat">{{ p.category }}</span>
+        <a class="product-name" href="/pages/html/catalog#{{ p.sku }}">{{ p.name }}</a>
+        <div>{{ stars(p.rating) }}<small class="muted">· {{ p.reviews }} отзывов</small></div>
+        <div class="price-row">
+          <span class="price">{{ '{:,}'.format(p.price).replace(',', ' ') }} ₽</span>
+          {% if p.old_price %}<span class="price-old">{{ '{:,}'.format(p.old_price).replace(',', ' ') }} ₽</span>{% endif %}
+        </div>
+        {% if p.stock > 20 %}<div class="stock in">В наличии: {{ p.stock }} шт.</div>
+        {% elif p.stock > 0 %}<div class="stock low">Осталось {{ p.stock }} шт.</div>
+        {% else %}<div class="stock out">Под заказ, 3–5 дней</div>{% endif %}
+        <div class="product-foot">
+          <a class="btn btn-sm btn-ghost" href="/pages/html/catalog#{{ p.sku }}">Подробнее</a>
+          <button class="btn btn-sm" type="button" {% if p.stock == 0 %}disabled{% endif %}>В корзину</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section media-row">
+  <div class="media-card">
+    <h3>Обзор контроллера К-200</h3>
+    <video id="clip" controls poster="/assets/img/banner.svg" preload="metadata"
+           width="640" height="360">
+      <source src="/assets/media/review.wav" type="audio/wav">
+      <track id="captions" kind="captions" src="/assets/media/subs.vtt"
+             srclang="ru" label="Русские" default>
+      Ваш браузер не поддерживает видео.
+    </video>
+    <p>Короткий комментарий инженера: что входит в комплект и как подключить датчики.</p>
+  </div>
+  <div class="media-card">
+    <h3>Наличие на складе</h3>
+    <iframe id="frame" src="/embed" title="Виджет склада «Вольт»"
+            class="embed-frame" sandbox="allow-same-origin" loading="lazy"></iframe>
+    <h3 class="mt">Аудиозаметка</h3>
+    <audio id="tone" controls src="/assets/media/review.wav">
+      Ваш браузер не поддерживает аудио.
+    </audio>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>Отзывы покупателей</h2></div>
+  <div class="reviews">
+
+    <shop-review id="review-1" author="Александр К." rating="5" date="12 декабря">
+      Собрали щит за два дня, контроллер подошёл без доработок. Доставка приехала даже раньше срока.
+    </shop-review>
+    <shop-review id="review-2" author="Марина Л." rating="4" date="8 декабря">
+      Датчики давления работают стабильно, документация понятная. Жаль, что реле были под заказ.
+    </shop-review>
+  </div>
+</section>
+
+<section class="section signup" id="subscribe">
+  <div>
+    <h2>Подписка на новинки</h2>
+    <p>Раз в две недели — новые серии, скидки для партнёров и короткие разборы схем.</p>
+  </div>
+  <form id="subscribe-form" action="/pages/html" method="post" novalidate>
+    <div class="form-inline">
+      <label class="visually-hidden" for="email" hidden>E-mail</label>
+
+      <input id="email" name="email" type="text" required placeholder="ваш e-mail" autocomplete="email">
+      <button class="btn" id="subscribe-submit" type="submit">Подписаться</button>
+    </div>
+    <p class="form-hint">Нажимая кнопку, вы соглашаетесь с политикой обработки данных.</p>
+  </form>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>Сервис и доставка</h2></div>
+  <div class="features">
+    <div class="feature"><span class="fi">🚚</span><div><h3>Доставка за 2 дня</h3><p>Своя логистика по ПФО и партнёры по России.</p></div></div>
+    <div class="feature"><span class="fi">🛡</span><div><h3>Гарантия 24 месяца</h3><p>Обмен и ремонт без лишних вопросов.</p></div></div>
+    <div class="feature"><span class="fi">🧾</span><div><h3>Документы для юрлиц</h3><p>Счёт, УПД и договор — в кабинете за минуту.</p></div></div>
+    <div class="feature"><span class="fi">🧰</span><div><h3>Помощь инженера</h3><p>Подбор комплектующих и проверка совместимости.</p></div></div>
+  </div>
+</section>
+
+<section class="section" id="help">
+  <div class="section-head"><h2>Вопросы и условия</h2></div>
+  <details id="faq-delivery">
+    <summary>Как рассчитывается стоимость доставки?</summary>
+    <p>По городу — 390 ₽, бесплатно от 15 000 ₽. По России — от 700 ₽ в зависимости от веса заказа.</p>
+  </details>
+  <details>
+    <summary>Можно ли забрать заказ самому?</summary>
+    <p>Да, со склада по адресу {{ store.address }}, ежедневно с 9:00 до 19:00.</p>
+  </details>
+  <p class="row mt">
+    <button class="btn btn-ghost" id="open-dialog" type="button">Условия доставки и возврата</button>
+    <span class="meter-row">
+      <label for="stock">Остаток на складе</label>
+      <progress id="stock" value="70" max="100">70 %</progress>
+      <progress id="load" value="42" max="100">42 %</progress>
+    </span>
+  </p>
+</section>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <div class="dialog-head">
+    <h2 id="dlg-title">Условия доставки и возврата</h2>
+    <span class="badge neutral">PDF · 84 КБ</span>
+  </div>
+  <div class="dialog-body">
+    <p>Доставка осуществляется курьером или транспортной компанией. Возврат товара надлежащего качества возможен в течение 7 дней после получения при сохранении упаковки.</p>
+    <p class="muted small">Гарантийный срок на автоматику — 24 месяца с даты отгрузки.</p>
+  </div>
+  <div class="dialog-foot">
+    <button class="btn btn-ghost" id="close-dialog" type="button">Понятно</button>
+  </div>
+</dialog>
+
+<template id="row-template">
+  <div class="order"><span></span></div>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/components.js') }}"></script>
+<script>
+  document.getElementById('subscribe-form').addEventListener('submit', function (event) {
+    event.preventDefault();
+    this.dataset.submitted = '1';
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <rect width="1200" height="675" fill="#0e1420"/>
+  <g fill="#1d4ed8" opacity=".85">
+    <rect x="120" y="300" width="150" height="250" rx="12"/>
+    <rect x="300" y="200" width="150" height="350" rx="12"/>
+    <rect x="480" y="380" width="150" height="170" rx="12"/>
+  </g>
+  <circle cx="900" cy="300" r="140" fill="#ff5a1f" opacity=".85"/>
+  <text x="120" y="160" fill="#ffffff" font-family="Manrope, Segoe UI, sans-serif" font-size="48" font-weight="800">Обзор К-200</text>
+  <text x="120" y="212" fill="#9fb6ff" font-family="Manrope, Segoe UI, sans-serif" font-size="22">2 минуты о комплекте и подключении</text>
+</svg>
